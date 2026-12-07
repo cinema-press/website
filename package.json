@@ -19,6 +19,8 @@
     "@docusaurus/plugin-ideal-image": "^3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
     "@mdx-js/react": "^3.0.0",
+    "@octokit/action": "^8.0.4",
+    "@octokit/auth-action": "^6.0.3",
     "@octokit/rest": "^22.0.1",
     "clsx": "^2.0.0",
     "prism-react-renderer": "^2.3.0",
