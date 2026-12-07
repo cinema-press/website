@@ -30,16 +30,16 @@ jobs:
         with:
           script: |
             const [owner] = process.env.GITHUB_REPOSITORY.split("/");
-            let repos = await github.rest.repos.listForOrg({ org: owner });
+            let repos = github.rest.repos.listForOrg({ org: owner });
             repos = repos.filter(
               (repo) => repo.custom_properties["is-plugin"] == "true",
             );
 
             pluginVersions = new Map();
 
-            await repos.forEach(async (repo) => {
+            repos.forEach((repo) => {
               baseName = repo.custom_properties["plugin-base"];
-              const { data } = await github.rest.repos.getLatestRelease({
+              const { data } = github.rest.repos.getLatestRelease({
                 repo: repo.name,
                 owner: repo.owner.login,
               });
