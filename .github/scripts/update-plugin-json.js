@@ -1,4 +1,3 @@
-import { pluginVersions } from "@generated/site-metadata";
 import { Octokit } from "@octokit/action";
 const fs = require("fs");
 
