@@ -25,9 +25,39 @@ jobs:
       - uses: actions/checkout@v4
       - uses: volta-cli/action@v4
       - run: npm install
-      - run: volta run node .github/scripts/update-plugin-json.js
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/github-script@v9
+        id: build-plugin-list
+        with:
+          script: |
+            const [owner] = process.env.GITHUB_REPOSITORY.split("/");
+            const { data } = await github.repos.listForOrg({ org: owner });
+            let repos = data.repos.filter(
+              (repo) => repo.custom_properties["is-plugin"] == "true",
+            );
+
+            pluginVersions = new Map();
+
+            await repos.forEach(async (repo) => {
+              baseName = repo.custom_properties["plugin-base"];
+              const { data } = await github.repos.getLatestRelease({
+                repo: repo.name,
+                owner: repo.owner.login,
+              });
+
+              tag = data.tag_name;
+              asset = data.assets.filter((asset) =>
+                asset.name.startsWith(`${baseName}/${baseName}.php`),
+              )[0];
+
+              pluginVersions.set(`${baseName}/${baseName}.php`, {
+                version: tag,
+                package: asset.browser_download_url,
+              });
+            });
+
+            return Object.fromEntries(pluginVersions);
+
+      - run: mkdir -p static/wordpress && echo '${{steps.build-plugin-list.outputs.result}}' > static/wordpress/plugins.json
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
