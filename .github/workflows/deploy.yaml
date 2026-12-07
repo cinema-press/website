@@ -25,7 +25,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: volta-cli/action@v4
       - run: npm install
-      - run: GITHUB_ORG=cinema-press volta run node build-update-file.js
+      - run: volta run node .github/scripts/update-plugin-json.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
