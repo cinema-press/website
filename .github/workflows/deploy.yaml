@@ -35,19 +35,21 @@ jobs:
               (repo) => repo.custom_properties["is-plugin"] == "true",
             );
 
-            pluginVersions = new Map();
+            let pluginVersions = new Map();
 
             await repos.forEach(async (repo) => {
-              baseName = repo.custom_properties["plugin-base"];
+              let baseName = repo.custom_properties["plugin-base"];
               const { data } = await github.rest.repos.getLatestRelease({
                 repo: repo.name,
                 owner: repo.owner.login,
               });
 
-              tag = data.tag_name;
-              asset = data.assets.filter((asset) =>
+              let tag = data.tag_name;
+              let asset = data.assets.filter((asset) =>
                 asset.name.startsWith(`${baseName}/${baseName}.php`),
               )[0];
+
+              console.log(asset);
 
               pluginVersions.set(`${baseName}/${baseName}.php`, {
                 version: tag,
