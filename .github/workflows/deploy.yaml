@@ -1,0 +1,22 @@
+name: Deploy Website
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: build-wp-update-json
+        run: echo "DUMMY"
+
+      - uses: actions/checkout@v4
+      - uses: volta-cli/action@v4
+      - run: npm install
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "build/"
+      - uses: actions/deploy-pages@v5
