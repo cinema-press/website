@@ -1,10 +1,6 @@
-import { Octokit } from "@octokit/action";
-const fs = require("fs");
-
-const octokit = new Octokit();
 const [owner] = process.env.GITHUB_REPOSITORY.split("/");
 
-const { data } = await octokit.repos.listForOrg({ org: owner });
+const { data } = await github.repos.listForOrg({ org: owner });
 let repos = data.repos.filter(
   (repo) => repo.custom_properties["is-plugin"] == "true",
 );
@@ -13,7 +9,7 @@ pluginVersions = new Map();
 
 await repos.forEach(async (repo) => {
   baseName = repo.custom_properties["plugin-base"];
-  const { data } = await octokit.repos.getLatestRelease({
+  const { data } = await github.repos.getLatestRelease({
     repo: repo.name,
     owner: repo.owner.login,
   });
@@ -29,8 +25,4 @@ await repos.forEach(async (repo) => {
   });
 });
 
-fs.mkdirSync("static/wordpress", { recursive: true });
-fs.writeFileSync(
-  "static/wordpress/plugins.json",
-  JSON.stringify(Object.fromEntries(pluginVersions)),
-);
+return Object.fromEntries(pluginVersions);

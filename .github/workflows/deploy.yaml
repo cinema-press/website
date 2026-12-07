@@ -30,7 +30,7 @@ jobs:
         with:
           script: |
             const [owner] = process.env.GITHUB_REPOSITORY.split("/");
-            const { data } = await github.repos.listForOrg({ org: owner });
+            const { data } = await github.rest.repos.listForOrg({ org: owner });
             let repos = data.repos.filter(
               (repo) => repo.custom_properties["is-plugin"] == "true",
             );
@@ -39,7 +39,7 @@ jobs:
 
             await repos.forEach(async (repo) => {
               baseName = repo.custom_properties["plugin-base"];
-              const { data } = await github.repos.getLatestRelease({
+              const { data } = await github.rest.repos.getLatestRelease({
                 repo: repo.name,
                 owner: repo.owner.login,
               });
