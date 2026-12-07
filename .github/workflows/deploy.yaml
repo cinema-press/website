@@ -30,8 +30,9 @@ jobs:
         with:
           script: |
             const [owner] = process.env.GITHUB_REPOSITORY.split("/");
-            let repos = await github.rest.repos.listForOrg({ org: owner });
+            let {data} = await github.rest.repos.listForOrg({ org: owner });
             console.log(repos);
+            let repos = data;
             repos = repos.filter(
               (repo) => repo.custom_properties["is-plugin"] == "true",
             );
