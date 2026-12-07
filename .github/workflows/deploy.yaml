@@ -30,15 +30,14 @@ jobs:
         with:
           result-encoding: string
           script: |
-            const [owner] = process.env.GITHUB_REPOSITORY.split("/");
-            let {data} = await github.rest.repos.listForOrg({ org: owner });
+            let {data} = await github.rest.repos.listForOrg({ org: "cinema-press" });
             let repos = data.filter(
               (repo) => repo.custom_properties["is-plugin"] == "true",
             );
 
             const pluginVersions = new Map();
 
-            await repos.forEach(async (repo) => {
+            for (const repo of repos) {
               let baseName = repo.custom_properties["plugin-base"];
               const { data } = await github.rest.repos.getLatestRelease({
                 repo: repo.name,
@@ -51,11 +50,16 @@ jobs:
                 asset.name.startsWith(`${baseName}.${tag}`),
               )[0];
 
+              console.log({
+                version: tag,
+                package: asset.browser_download_url,
+              });
+
               pluginVersions.set(`${baseName}/${baseName}.php`, {
                 version: tag,
                 package: asset.browser_download_url,
               });
-            });
+            }
 
             console.log(pluginVersions);
 
