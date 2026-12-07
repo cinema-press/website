@@ -44,6 +44,8 @@ jobs:
                 owner: repo.owner.login,
               });
 
+              console.log(data);
+
               let tag = data.tag_name;
               let asset = data.assets.filter((asset) =>
                 asset.name.startsWith(`${baseName}/${baseName}.php`),
