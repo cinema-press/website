@@ -31,6 +31,7 @@ jobs:
           script: |
             const [owner] = process.env.GITHUB_REPOSITORY.split("/");
             let repos = github.rest.repos.listForOrg({ org: owner });
+            console.log(repos);
             repos = repos.filter(
               (repo) => repo.custom_properties["is-plugin"] == "true",
             );
