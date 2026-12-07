@@ -33,8 +33,9 @@ octokit.repos
             });
           })
           .then(() => {
-            content = JSON.stringify(currentVersions);
-            fs.writeFileSync("static/plugins.json", content);
+            content = JSON.stringify(Object.fromEntries(currentVersions));
+            fs.mkdirSync("static/wordpress", { recursive: true });
+            fs.writeFileSync("static/wordpress/plugins.json", content);
           });
       });
   });
