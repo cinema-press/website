@@ -40,6 +40,8 @@ const config = {
     locales: ["de"],
   },
 
+  staticDirectories: ["static"],
+
   presets: [
     [
       "classic",
