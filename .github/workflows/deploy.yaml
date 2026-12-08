@@ -49,7 +49,7 @@ jobs:
               let releaseTag = data.tag_name;
               let releaseAsset = data.assets.filter((asset) => asset.name.startsWith(base)).shift();
 
-              releases.set(`${base}/${base}.php` {version: releaseTag, package: releaseAsset.browser_download_url});
+              releases.set(`${base}/${base}.php`, {version: releaseTag, package: releaseAsset.browser_download_url});
             }
 
             return JSON.stringify(Object.fromEntries(releases))
@@ -86,7 +86,7 @@ jobs:
         with:
           result-encoding: string
           script: |
-            repos = JSON.parse(process.env.PLUGIN_REPOS)
+            let repos = JSON.parse(process.env.PLUGIN_REPOS)
             const releases = new Map();
             for (const repo of repos) {
               let base = repo.custom_properties["slug"];
@@ -95,7 +95,7 @@ jobs:
               let releaseTag = data.tag_name;
               let releaseAsset = data.assets.filter((asset) => asset.name.startsWith(base)).shift();
 
-              releases.set(`${base}` {version: releaseTag, package: releaseAsset.browser_download_url});
+              releases.set(`${base}`, {version: releaseTag, package: releaseAsset.browser_download_url});
             }
 
             return JSON.stringify(Object.fromEntries(releases))
