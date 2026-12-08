@@ -25,47 +25,74 @@ jobs:
       - uses: actions/checkout@v4
       - uses: volta-cli/action@v4
       - run: npm install
-      - uses: actions/github-script@v9
+      - name: build-plugin-update-json
+        uses: actions/github-script@v9
         id: build-plugin-list
         with:
           result-encoding: string
           script: |
             let {data} = await github.rest.repos.listForOrg({ org: "cinema-press" });
             let repos = data.filter(
-              (repo) => repo.custom_properties["is-plugin"] == "true",
+              (repo) => repo.custom_properties["type"] == "plugin",
             );
 
             const pluginVersions = new Map();
 
             for (const repo of repos) {
-              let baseName = repo.custom_properties["plugin-base"];
+              let baseName = repo.custom_properties["slug"];
+
               const { data } = await github.rest.repos.getLatestRelease({
                 repo: repo.name,
                 owner: repo.owner.login,
               });
-
 
               let tag = data.tag_name;
               let asset = data.assets.filter((asset) =>
                 asset.name.startsWith(`${baseName}.${tag}`),
               )[0];
 
-              console.log({
-                version: tag,
-                package: asset.browser_download_url,
-              });
-
               pluginVersions.set(`${baseName}/${baseName}.php`, {
                 version: tag,
                 package: asset.browser_download_url,
               });
             }
-
-            console.log(pluginVersions);
-
             return JSON.stringify(Object.fromEntries(pluginVersions));
 
       - run: mkdir -p static/wordpress && echo '${{steps.build-plugin-list.outputs.result}}' > static/wordpress/plugins.json
+
+      - uses: actions/github-script@v9
+        id: build-theme-list
+        with:
+          result-encoding: string
+          script: |
+            let {data} = await github.rest.repos.listForOrg({ org: "cinema-press" });
+            let repos = data.filter(
+              (repo) => repo.custom_properties["type"] == "theme",
+            );
+
+            const pluginVersions = new Map();
+
+            for (const repo of repos) {
+              let baseName = repo.custom_properties["slug"];
+
+              const { data } = await github.rest.repos.getLatestRelease({
+                repo: repo.name,
+                owner: repo.owner.login,
+              });
+
+              let tag = data.tag_name;
+              let asset = data.assets.filter((asset) =>
+                asset.name.startsWith(`${baseName}.${tag}`),
+              )[0];
+
+              pluginVersions.set(`${baseName}`, {
+                version: tag,
+                package: asset.browser_download_url,
+              });
+            }
+            return JSON.stringify(Object.fromEntries(pluginVersions));
+
+      - run: mkdir -p static/wordpress && echo '${{steps.build-theme-list.outputs.result}}' > static/wordpress/themes.json
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
